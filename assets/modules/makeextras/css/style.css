@@ -1,0 +1,85 @@
+/* MakeExtras 1.0.0 - based on the EvoBackup style */
+h2 {border-bottom: 1px dotted #dedede; padding: 10px;}
+h3 {color: #3697CD;}
+h2.tab a {text-decoration: none !important;}
+p {padding-left: 10px; margin-bottom: 10px;}
+.info {color: #777;}
+.info b {color: #3697CD;}
+.alert {padding: 20px; background-color: #f44336; color: white; margin-bottom: 5px;}
+.alert.alert-progress {font-size: 22px; padding: 20px; background-color: #D9EDF7; border-color: #B6D3E1; color: #31708F; margin-bottom: 5px;}
+.mex-warning {padding: 20px; background-color: #f0ad4e; color: #fff; margin-bottom: 5px;}
+.success {padding: 20px; background-color: #07b922; color: white; margin-bottom: 5px;}
+.success h2, .alert h2, .mex-warning h2 {border: 0; padding: 0 0 10px 0; color: inherit;}
+.success a.textlink, .success a.textlink:link {background: #fff; border-color: #fff; color: #333 !important; margin-right: 10px;}
+.success a.textlink:hover {background: #f2f2f2;}
+.closebtn {margin-left: 15px; color: white; font-weight: bold; float: right; font-size: 22px; line-height: 20px; cursor: pointer; transition: 0.3s;}
+.closebtn:hover {color: black;}
+ul.mex-summary {margin: 5px 0 0 0; padding-left: 20px;}
+ul.mex-summary li {margin-bottom: 3px;}
+
+/* archive name */
+.mex-archive {margin-bottom: 15px;}
+.mex-name {display: flex; align-items: stretch; max-width: 420px;}
+.mex-name .form-control {flex: 1 1 auto;}
+.mex-name .mex-ext {padding: 0 10px; line-height: 2.2em; border: 1px solid rgba(0, 0, 0, .15); border-left: 0; background: rgba(0, 0, 0, .04);}
+.mex-check-label {display: block; margin-top: 1.9em;}
+.mex-check-label.mex-check-next {margin-top: 4px;}
+.mex-archive .info {display: block; padding-left: 0; margin-top: 5px;}
+
+/* toolbars */
+.mex-toolbar {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 8px 10px; border-top: 1px dotted #dedede;}
+.mex-toolbar label {margin: 0; cursor: pointer; white-space: nowrap;}
+.mex-types label {margin-left: 12px;}
+.mex-search {max-width: 280px;}
+.mex-selected {margin-left: auto;}
+.mex-selected b {color: #3697CD; font-size: 1.2em;}
+
+/* categories */
+.mex-cats {border-top: 1px dotted #dedede; padding-top: 10px;}
+.mex-cat {border: 1px solid rgba(0, 0, 0, .1); border-radius: 3px; margin-bottom: 6px;}
+.mex-cat.mex-has-sel {border-color: #5cb85c;}
+.mex-cat-head {display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: rgba(0, 0, 0, .03); cursor: pointer; user-select: none;}
+.mex-cat-head:hover {background: rgba(0, 0, 0, .06);}
+.mex-cat-head .mex-cat-check {margin: 0; cursor: pointer;}
+.mex-cat-name {flex: 1 1 auto;}
+.mex-cat-arrow {color: #657587;}
+.mex-cat.mex-collapsed .mex-cat-body {display: none;}
+.mex-cat-body {display: flex; flex-wrap: wrap; gap: 0 30px; padding: 8px 10px 4px 32px;}
+.mex-type {min-width: 220px; flex: 1 1 260px; margin-bottom: 8px;}
+.mex-type-title {font-weight: bold; color: #3697CD; margin-bottom: 4px;}
+.mex-type ul {list-style: none; margin: 0; padding: 0;}
+.mex-el {padding: 2px 0;}
+.mex-el.mex-filtered {display: none;}
+.mex-el label {margin: 0; cursor: pointer;}
+.mex-el small {display: block; padding-left: 20px; line-height: 1.2;}
+.mex-badge {font-size: 10px; padding: 1px 5px; border-radius: 3px; background: #f0ad4e; color: #fff; margin-left: 4px;}
+
+/* buttons */
+.actionButtons.mex-buttons {display: block; margin-top: 15px; padding: 3px;}
+.btn.disabled {opacity: .5; pointer-events: auto;}
+table.makeextras th, table.makeextras td {font-size: 13px;}
+table.makeextras td.actions .btn {width: 3em; text-align: center;}
+.btn.mex-action {background: transparent; border: 0; color: #555; box-shadow: none;}
+.btn.mex-action:hover {color: #1377c5; background: transparent;}
+.btn.mex-action-delete:hover {color: #d9534f;}
+/* the manager sets "color: inherit" on the cells in dark mode: the color goes on the table */
+.darkness .table.data.makeextras {color: #ccc;}
+.darkness .table.data.makeextras .actions .btn.mex-action {color: #ccc;}
+.darkness .table.data.makeextras .actions .btn.mex-action:hover {color: #fff;}
+.darkness .table.data.makeextras .actions .btn.mex-action-delete:hover {color: #f0625d;}
+th[data-sort] {cursor: pointer; white-space: nowrap;}
+th[data-sort] .mex-sort {opacity: .4; margin-left: 3px;}
+th[data-sort]:hover .mex-sort, th.mex-sorted .mex-sort {opacity: 1;}
+.mex-help h3 {margin-top: 15px;}
+.mex-help ul {padding-left: 30px;}
+.mex-help code {font-size: 90%;}
+
+/* loader */
+.spinner {display: inline-block; opacity: 1; width: auto; cursor: progress;}
+
+/* dark mode of the manager ("darkness": sidebar and main dark; "dark" has a light main) */
+.darkness .mex-cat {border-color: rgba(255, 255, 255, .12);}
+.darkness .mex-cat-head {background: rgba(255, 255, 255, .04);}
+.darkness .mex-cat-head:hover {background: rgba(255, 255, 255, .08);}
+.darkness .mex-cat-arrow {color: #aaa;}
+.darkness .mex-name .mex-ext {border-color: rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .05);}
