@@ -23,6 +23,7 @@ $mexBasePath = defined('EVO_BASE_PATH') ? EVO_BASE_PATH : MODX_BASE_PATH;
 $mexPath = $mexBasePath . 'assets/modules/makeextras/';
 require_once $mexPath . 'includes/functions.php';
 require_once $mexPath . 'classes/MakeExtrasExporter.php';
+require_once $mexPath . 'classes/MakeExtrasAssets.php';
 
 $mexVersion = '1.0.0';
 $mexModuleId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -57,8 +58,43 @@ if (empty($_SESSION['makeextras_token'])) {
 }
 $mexToken = $_SESSION['makeextras_token'];
 
+// the installers do not read @icon: the module sets its own icon while it has none
+if ($mexModuleId > 0) {
+    $mexTblModules = $modx->getFullTableName('site_modules');
+    $mexIcon = $modx->db->getValue($modx->db->select('icon', $mexTblModules, 'id=' . $mexModuleId));
+    if ($mexIcon !== false && trim((string)$mexIcon) === '') {
+        $modx->db->update(array('icon' => 'fa fa-file-archive-o'), $mexTblModules, 'id=' . $mexModuleId);
+    }
+}
+
 $mexDir = mex_prepare_dir($mexExportDir, $mexBase, $mexLang);
 $mexExporter = new MakeExtrasExporter($modx, $mexInstallset);
+// the archives folder is never added to an archive
+$mexAssets = new MakeExtrasAssets($mexBase, array($mexExportDir));
+
+// ------------------------------------------------------------------ files of assets/ (JSON)
+if (isset($_REQUEST['mex_ajax'])) {
+    $tok = isset($_REQUEST['mex_token']) ? $_REQUEST['mex_token'] : '';
+    if (!is_string($tok) || !hash_equals($mexToken, $tok)) {
+        mex_json(array('error' => $mexLang['invalid_request']));
+    }
+    switch ((string)$_REQUEST['mex_ajax']) {
+        case 'tree':
+            $list = $mexAssets->listDir(isset($_GET['path']) ? (string)$_GET['path'] : 'assets');
+            mex_json($list === false ? array('error' => $mexLang['invalid_file']) : array('items' => $list));
+            break;
+        case 'detect':
+            $sel = mex_parse_selection(isset($_POST['mex_sel']) ? (string)$_POST['mex_sel'] : '', MakeExtrasExporter::TYPES);
+            $paths = count($sel) ? $mexAssets->detect($mexExporter->sources($sel)) : array();
+            $dirs = array();
+            foreach ($paths as $p) {
+                $dirs[$p] = is_dir($mexBase . $p);
+            }
+            mex_json(array('paths' => $paths, 'dirs' => $dirs));
+            break;
+    }
+    mex_json(array('error' => $mexLang['invalid_request']));
+}
 
 // ------------------------------------------------------------------ download (GET)
 if (isset($_GET['mex_dl']) && $mexDir['error'] === '') {
@@ -98,6 +134,8 @@ if ($opcode !== '') {
                 $_SESSION['makeextras_last_name'] = $name;
                 $_SESSION['makeextras_defaults'] = !empty($_POST['mex_defaults']);
                 $mexExporter->setUseDefaults(!empty($_POST['mex_defaults']));
+                $_SESSION['makeextras_no_tv_tpl'] = !empty($_POST['mex_no_tv_tpl']);
+                $mexExporter->setNoTvTemplates(!empty($_POST['mex_no_tv_tpl']));
                 if (!empty($_POST['mex_date'])) {
                     $name .= '_' . date('Y-m-d-His');
                 }
@@ -107,6 +145,12 @@ if ($opcode !== '') {
                     $pkg = $mexExporter->build($sel);
                     if (!count($pkg['files'])) {
                         throw new RuntimeException($mexLang['nothing_to_export']);
+                    }
+                    // files of assets/ chosen on the page, one path per line
+                    try {
+                        $assets = $mexAssets->collect(preg_split('/\r?\n/', isset($_POST['mex_files']) ? (string)$_POST['mex_files'] : '', -1, PREG_SPLIT_NO_EMPTY));
+                    } catch (RuntimeException $e) {
+                        throw new RuntimeException(mex_ph($mexLang['files_too_many'], array('max' => MakeExtrasAssets::MAX_FILES)));
                     }
                     if (is_file($tmp)) {
                         unlink($tmp);
@@ -121,6 +165,11 @@ if ($opcode !== '') {
                     foreach ($pkg['files'] as $path => $content) {
                         $zip->addFromString($root . $path, $content);
                     }
+                    foreach ($assets['files'] as $path => $abs) {
+                        if (!$zip->addFile($abs, $root . $path)) {
+                            throw new RuntimeException($mexLang['zip_error'] . ': ' . $path);
+                        }
+                    }
                     if (!$zip->close() || !@rename($tmp, $mexExportDir . $archive)) {
                         throw new RuntimeException($mexLang['zip_error'] . ': ' . $archive);
                     }
@@ -133,8 +182,14 @@ if ($opcode !== '') {
                             $msg .= '<li><b>' . mex_h($mexLang['type_' . $type]) . ' (' . count($pkg['summary'][$type]) . '):</b> ' . mex_h(implode(', ', $pkg['summary'][$type])) . '</li>';
                         }
                     }
+                    if (count($assets['files'])) {
+                        $msg .= '<li><b>' . mex_h($mexLang['files_assets']) . ':</b> ' . mex_h(mex_ph($mexLang['files_summary'], array('files' => count($assets['files']), 'size' => mex_size($assets['size'])))) . '</li>';
+                    }
                     $msg .= '</ul>';
                     $result[] = array('success', $msg);
+                    foreach ($assets['skipped'] as $skip) {
+                        $pkg['warnings'][] = array('warn_file_skipped', array('path' => $skip));
+                    }
                     if (count($pkg['warnings'])) {
                         $w = '<b><i class="fa fa-exclamation-triangle"></i> ' . mex_h($mexLang['warnings']) . '</b><ul class="mex-summary">';
                         foreach ($pkg['warnings'] as $warning) {
@@ -142,7 +197,7 @@ if ($opcode !== '') {
                         }
                         $result[] = array('warning', $w . '</ul>');
                     }
-                    $modx->logEvent(0, 1, 'Archive created: ' . mex_h($archive) . ' (' . count($pkg['files']) . ' elements)', 'MakeExtras');
+                    $modx->logEvent(0, 1, 'Archive created: ' . mex_h($archive) . ' (' . count($pkg['files']) . ' elements, ' . count($assets['files']) . ' files)', 'MakeExtras');
                 } catch (Throwable $e) {
                     if (is_file($tmp)) {
                         @unlink($tmp);
@@ -187,6 +242,7 @@ $mexElements = $mexExporter->listElements();
 $mexArchives = mex_archives($mexExportDir);
 $mexLastName = isset($_SESSION['makeextras_last_name']) ? (string)$_SESSION['makeextras_last_name'] : '';
 $mexDefaults = !empty($_SESSION['makeextras_defaults']);
+$mexNoTvTpl = !empty($_SESSION['makeextras_no_tv_tpl']);
 
 ob_start();
 include $mexPath . 'includes/view.php';

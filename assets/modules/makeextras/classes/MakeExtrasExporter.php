@@ -31,6 +31,8 @@ class MakeExtrasExporter
     private $warnings = array();
     /** @var bool */
     private $useDefaults = false;
+    /** @var bool */
+    private $noTvTemplates = false;
 
     public function __construct($modx, $installset = 'base')
     {
@@ -56,6 +58,14 @@ class MakeExtrasExporter
     public function setUseDefaults($flag)
     {
         $this->useDefaults = (bool)$flag;
+    }
+
+    /**
+     * TVs: true = no template assignments in the .tpl (the TVs are installed unassigned).
+     */
+    public function setNoTvTemplates($flag)
+    {
+        $this->noTvTemplates = (bool)$flag;
     }
 
     // ------------------------------------------------------------------ lists
@@ -104,6 +114,42 @@ class MakeExtrasExporter
                     'locked'      => (int)$row['locked'],
                     'disabled'    => (int)$row['disabled'],
                 );
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Code and content of the selected elements, to find the files of assets/ they use.
+     *
+     * @param array $sel type => list of ids
+     * @return string[]
+     */
+    public function sources(array $sel)
+    {
+        $cols = array(
+            'templates' => array('content'),
+            'tvs'       => array('elements', 'default_text', 'display_params'),
+            'chunks'    => array('snippet'),
+            'snippets'  => array('snippet', 'properties'),
+            'plugins'   => array('plugincode', 'properties'),
+            'modules'   => array('modulecode', 'properties'),
+        );
+        $out = array();
+        foreach (self::TYPES as $type) {
+            if (empty($sel[$type])) {
+                continue;
+            }
+            $ids = $this->ids($sel[$type]);
+            if (!count($ids)) {
+                continue;
+            }
+            foreach ($this->fetch($type, $ids) as $row) {
+                foreach ($cols[$type] as $col) {
+                    if (isset($row[$col]) && $row[$col] !== '') {
+                        $out[] = (string)$row[$col];
+                    }
+                }
             }
         }
         return $out;
@@ -210,6 +256,9 @@ class MakeExtrasExporter
         $name = (string)$row['name'];
         $assign = array();
         $missing = array();
+        if ($this->noTvTemplates) {
+            $templateIds = array();
+        }
         foreach ($templateIds as $tid) {
             if (!isset($templateNames[$tid])) {
                 continue;
@@ -317,6 +366,7 @@ class MakeExtrasExporter
         $this->checkProperties('Module', $row);
         $tags = array(
             array('category', 'module'),
+            array('icon', isset($row['icon']) ? $row['icon'] : ''),
             array('@internal @modx_category', $this->categoryName($row['category'])),
             array('@internal @properties', $this->legacyProperties($row['properties'])),
             array('@internal @guid', $row['guid']),

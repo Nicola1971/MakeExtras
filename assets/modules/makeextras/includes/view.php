@@ -13,6 +13,7 @@
  * @var array  $mexDir
  * @var string $mexLastName
  * @var bool   $mexDefaults
+ * @var bool   $mexNoTvTpl
  */
 if (!defined('IN_MANAGER_MODE') || IN_MANAGER_MODE !== true) {
     die('<b>INCLUDE_ORDERING_ERROR</b><br /><br />Please use the EVO Content Manager instead of accessing this file directly.');
@@ -57,6 +58,7 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
     <input type="hidden" name="opcode" value="" />
     <input type="hidden" name="filename" value="" />
     <input type="hidden" name="mex_sel" value="" />
+    <input type="hidden" name="mex_files" value="" />
     <input type="hidden" name="mex_token" value="<?= mex_h($mexToken) ?>" />
 
 <div class="tab-pane" id="makeExtrasPane">
@@ -72,6 +74,9 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
                     <div class="mex-name">
                         <input type="text" class="form-control" id="mexName" name="mex_name" maxlength="80" value="<?= mex_h($mexLastName) ?>" placeholder="extra-name" />
                         <span class="mex-ext">.zip</span>
+                        <?php if ($mexTotal) { ?>
+                        <a href="#" id="mexCreate" class="btn btn-success btn-load" data-opcode="create"><i class="fa fa-file-archive-o"></i> <?= mex_h($mexLang['create_archive']) ?></a>
+                        <?php } ?>
                     </div>
                     <small class="info"><?= mex_h($mexLang['archive_name_help']) ?></small>
                 </div>
@@ -79,6 +84,8 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
                     <label class="mex-check-label"><input type="checkbox" name="mex_date" value="1" /> <?= mex_h($mexLang['add_date']) ?></label>
                     <label class="mex-check-label mex-check-next"><input type="checkbox" name="mex_defaults" value="1"<?= $mexDefaults ? ' checked' : '' ?> /> <?= mex_h($mexLang['use_defaults']) ?></label>
                     <small class="info"><?= mex_h($mexLang['use_defaults_help']) ?></small>
+                    <label class="mex-check-label mex-check-next"><input type="checkbox" name="mex_no_tv_tpl" value="1"<?= $mexNoTvTpl ? ' checked' : '' ?> /> <?= mex_h($mexLang['no_tv_templates']) ?></label>
+                    <small class="info"><?= mex_h($mexLang['no_tv_templates_help']) ?></small>
                     <p class="info"><?= mex_h($mexLang['archives_folder']) ?>: <b><?= mex_h($mexShowDir) ?></b>
                         <?php if ($mexDir['protected']) { ?> <i class="fa fa-lock" title="<?= mex_h($mexLang['folder_protected']) ?>"></i><?php } ?></p>
                 </div>
@@ -147,8 +154,22 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
                 <?php } ?>
             </div>
 
-            <div class="actionButtons mex-buttons">
-                <a href="#" id="mexCreate" class="btn btn-success btn-load" data-opcode="create"><i class="fa fa-file-archive-o"></i> <?= mex_h($mexLang['create_archive']) ?></a>
+            <div class="mex-files" id="mexFiles" data-url="<?= mex_h($mexUrl) ?>">
+                <div class="mex-files-title"><i class="fa fa-folder-open-o"></i> <b><?= mex_h($mexLang['files_title']) ?></b></div>
+                <small class="info"><?= mex_h($mexLang['files_help']) ?></small>
+                <div class="mex-files-cols">
+                    <div class="mex-files-col">
+                        <ul class="mex-tree" id="mexTree">
+                            <li class="mex-node mex-dir" data-path="assets">
+                                <div class="mex-node-row"><i class="fa fa-angle-right fa-fw mex-node-arrow"></i><i class="fa fa-folder-o"></i> <span class="mex-node-name">assets</span></div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mex-files-col">
+                        <div class="mex-type-title"><?= mex_h($mexLang['files_selected']) ?> <span class="mex-files-status info" id="mexFilesStatus"></span></div>
+                        <ul class="mex-files-list" id="mexFilesList"></ul>
+                    </div>
+                </div>
             </div>
             <?php } ?>
         </div>

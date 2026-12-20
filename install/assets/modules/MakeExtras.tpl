@@ -7,6 +7,7 @@
  * @version     1.0.0
  * @author      Nicola Lambathakis
  * @license     http://www.gnu.org/copyleft/gpl.html GNU Public License (GPL)
+ * @icon        fa fa-file-archive-o
  * @internal    @shareparams 0
  * @internal    @installset base
  * @internal    @modx_category Admin

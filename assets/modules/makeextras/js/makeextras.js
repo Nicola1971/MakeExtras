@@ -39,6 +39,7 @@ jQuery(function ($) {
         }
         $('#mexSelCount').text(total);
         $('#mexCreate').toggleClass('disabled', total === 0);
+        scheduleDetect();
     }
 
     $(document).on('change', '.mex-el-check', update);
@@ -126,8 +127,10 @@ jQuery(function ($) {
                 return false;
             }
             form.mex_sel.value = sel;
+            form.mex_files.value = chosenFiles().join('\n');
         } else {
             form.mex_sel.value = '';
+            form.mex_files.value = '';
         }
         var msg = $a.attr('data-confirm');
         if (msg && !window.confirm(msg)) {
@@ -158,6 +161,240 @@ jQuery(function ($) {
             }
         }
     });
+
+    // ------------------------------------------------------------------ files of assets/
+    // files[path] = {on: in the archive, detected: found in the code, manual: changed by hand}
+    var files = {};
+    var $files = $('#mexFiles');
+    var ajaxUrl = $files.attr('data-url') || '';
+    var detectTimer = null;
+    var lastSel = null;
+    var detectReq = null;
+
+    function chosenFiles() {
+        var out = [];
+        $.each(files, function (p, f) {
+            if (f.on) {
+                out.push(p);
+            }
+        });
+        return out.sort();
+    }
+
+    // a folder or file is covered when one of its parent folders is in the archive
+    function coveredBy(path) {
+        var parts = path.split('/');
+        for (var i = parts.length - 1; i > 1; i--) {
+            var parent = parts.slice(0, i).join('/');
+            if (files[parent] && files[parent].on) {
+                return parent;
+            }
+        }
+        return '';
+    }
+
+    function renderFiles() {
+        var $list = $('#mexFilesList').empty();
+        var paths = Object.keys(files).sort();
+        if (!paths.length) {
+            $list.append($('<li class="info mex-files-none">').text(lang.files_none || ''));
+        }
+        $.each(paths, function (i, p) {
+            var f = files[p];
+            var $li = $('<li class="mex-file">').attr('data-path', p).toggleClass('mex-file-off', !f.on);
+            var $label = $('<label>');
+            $label.append($('<input type="checkbox" class="mex-file-check">').prop('checked', f.on));
+            $label.append(' <i class="fa ' + (f.dir === false ? 'fa-file-o' : 'fa-folder-o') + '"></i> ');
+            $label.append($('<span>').text(p));
+            $li.append($label);
+            if (f.detected) {
+                $li.append(' ').append($('<span class="mex-badge mex-badge-info">').text(lang.files_detected || ''));
+            }
+            $li.append(' ').append($('<a href="#" class="mex-file-remove"><i class="fa fa-times"></i></a>').attr('title', lang.files_remove || ''));
+            $list.append($li);
+        });
+        // tree: checked items, and items inside a checked folder
+        $('#mexTree .mex-node').each(function () {
+            var p = $(this).attr('data-path');
+            var $cb = $(this).children('.mex-node-row').find('.mex-node-check');
+            if (!$cb.length) {
+                return;
+            }
+            var parent = coveredBy(p);
+            $cb.prop('checked', !!(parent || (files[p] && files[p].on))).prop('disabled', !!parent);
+        });
+    }
+
+    function setFile(path, on, isDir) {
+        if (!files[path]) {
+            files[path] = {on: on, detected: false, manual: true, dir: isDir};
+        } else {
+            files[path].on = on;
+            files[path].manual = true;
+        }
+        // a file added by hand and then unchecked in the tree leaves the list
+        if (!on && !files[path].detected) {
+            delete files[path];
+        }
+        renderFiles();
+    }
+
+    function status(msg) {
+        $('#mexFilesStatus').html(msg ? spinner + text(msg) : '');
+    }
+
+    function scheduleDetect() {
+        if (!$files.length) {
+            return;
+        }
+        clearTimeout(detectTimer);
+        detectTimer = setTimeout(detect, 500);
+    }
+
+    function detect() {
+        var sel = selection();
+        if (sel === lastSel) {
+            return;
+        }
+        lastSel = sel;
+        if (detectReq) {
+            detectReq.abort();
+        }
+        if (sel === '') {
+            applyDetected([], {});
+            return;
+        }
+        status(lang.files_detecting);
+        detectReq = $.ajax({
+            url: ajaxUrl,
+            type: 'POST',
+            dataType: 'json',
+            data: {mex_ajax: 'detect', mex_token: form.mex_token.value, mex_sel: sel}
+        }).done(function (res) {
+            applyDetected(res && res.paths ? res.paths : [], res && res.dirs ? res.dirs : {});
+        }).always(function () {
+            detectReq = null;
+            status('');
+        });
+    }
+
+    // found paths are checked; the ones no longer found leave, unless changed by hand
+    function applyDetected(paths, dirs) {
+        var found = {};
+        $.each(paths, function (i, p) {
+            found[p] = true;
+            if (!files[p]) {
+                files[p] = {on: true, detected: true, manual: false, dir: !dirs || dirs[p] !== false};
+            } else {
+                files[p].detected = true;
+            }
+        });
+        $.each(Object.keys(files), function (i, p) {
+            if (!found[p] && files[p].detected) {
+                if (files[p].manual) {
+                    files[p].detected = false;
+                    if (!files[p].on) {
+                        delete files[p];
+                    }
+                } else {
+                    delete files[p];
+                }
+            }
+        });
+        renderFiles();
+    }
+
+    $(document).on('change', '.mex-file-check', function () {
+        var p = $(this).closest('.mex-file').attr('data-path');
+        if (files[p]) {
+            files[p].on = this.checked;
+            files[p].manual = true;
+        }
+        renderFiles();
+    });
+    $(document).on('click', '.mex-file-remove', function (e) {
+        e.preventDefault();
+        var p = $(this).closest('.mex-file').attr('data-path');
+        if (files[p] && files[p].detected) {
+            // found in the code: stays in the list, unchecked, so the detection does not add it again
+            files[p].on = false;
+            files[p].manual = true;
+        } else {
+            delete files[p];
+        }
+        renderFiles();
+    });
+
+    // tree, loaded one folder at a time
+    function loadDir($node) {
+        var $ul = $('<ul>').append($('<li class="info mex-tree-msg">').html(spinner + text(lang.files_loading)));
+        $node.children('ul').remove();
+        $node.append($ul).addClass('mex-loaded');
+        $.ajax({
+            url: ajaxUrl,
+            type: 'GET',
+            dataType: 'json',
+            data: {mex_ajax: 'tree', mex_token: form.mex_token.value, path: $node.attr('data-path')}
+        }).done(function (res) {
+            $ul.empty();
+            if (!res || !res.items) {
+                $ul.append($('<li class="info mex-tree-msg">').text((res && res.error) || lang.files_error || ''));
+                $node.removeClass('mex-loaded');
+                return;
+            }
+            if (!res.items.length) {
+                $ul.append($('<li class="info mex-tree-msg">').text(lang.files_empty_dir || ''));
+            }
+            $.each(res.items, function (i, it) {
+                var $li = $('<li class="mex-node">').attr('data-path', it.path).toggleClass('mex-dir', it.dir);
+                var $row = $('<div class="mex-node-row">');
+                $row.append(it.dir ? '<i class="fa fa-angle-right fa-fw mex-node-arrow"></i>' : '<i class="fa fa-fw"></i>');
+                $row.append('<input type="checkbox" class="mex-node-check" /> ');
+                $row.append('<i class="fa ' + (it.dir ? 'fa-folder-o' : 'fa-file-o') + '"></i> ');
+                $row.append($('<span class="mex-node-name">').text(it.name));
+                if (!it.dir) {
+                    $row.append(' ').append($('<small class="info">').text(size(it.size)));
+                }
+                $ul.append($li.append($row));
+            });
+            renderFiles();
+        }).fail(function () {
+            $ul.empty().append($('<li class="info mex-tree-msg">').text(lang.files_error || ''));
+            $node.removeClass('mex-loaded');
+        });
+    }
+
+    function size(b) {
+        if (b >= 1048576) {
+            return (Math.round(b / 10485.76) / 100) + ' MB';
+        }
+        if (b >= 1024) {
+            return (Math.round(b / 102.4) / 10) + ' KB';
+        }
+        return b + ' B';
+    }
+
+    $(document).on('click', '#mexTree .mex-dir > .mex-node-row', function (e) {
+        if ($(e.target).is('.mex-node-check')) {
+            return;
+        }
+        var $node = $(this).parent();
+        var open = !$node.hasClass('mex-open');
+        $node.toggleClass('mex-open', open);
+        $(this).find('.mex-node-arrow').toggleClass('fa-angle-down', open).toggleClass('fa-angle-right', !open);
+        if (open && !$node.hasClass('mex-loaded')) {
+            loadDir($node);
+        }
+    });
+    $(document).on('change', '#mexTree .mex-node-check', function () {
+        var $node = $(this).closest('.mex-node');
+        setFile($node.attr('data-path'), this.checked, $node.hasClass('mex-dir'));
+    });
+
+    if ($files.length) {
+        renderFiles();
+        $('#mexTree > .mex-node > .mex-node-row').trigger('click');
+    }
 
     if ($.fn.stupidtable) {
         var $table = $('#mexArchives');

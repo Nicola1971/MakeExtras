@@ -236,6 +236,16 @@ function mex_redirect($url)
     exit;
 }
 
+function mex_json(array $data)
+{
+    mex_end_buffers();
+    header('Content-Type: application/json; charset=UTF-8');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    echo json_encode($data);
+    exit;
+}
+
 function mex_send_file($path, $name)
 {
     mex_end_buffers();
@@ -266,31 +276,52 @@ function mex_page($modx, array $lang, $body, array $messages, $moduleId = 0, $ve
     $theme = preg_replace('/[^A-Za-z0-9_-]/', '', (string)mex_cfg($modx, 'manager_theme', 'default'));
     $charset = (string)mex_cfg($modx, 'modx_charset', 'UTF-8');
     $assets = (defined('MODX_SITE_URL') ? MODX_SITE_URL : '../') . 'assets/modules/makeextras/';
+    // the date of the files in the URL: an updated module is never served from the browser cache
+    $dir = dirname(__DIR__) . '/';
+    $cssV = mex_h($version . '-' . @filemtime($dir . 'css/style.css'));
+    $jsV = mex_h($version . '-' . @filemtime($dir . 'js/makeextras.js'));
     // dark / light mode of the manager
     $modes = array('', 'lightness', 'light', 'dark', 'darkness');
-    $mode = isset($_COOKIE['MODX_themeMode']) ? (int)$_COOKIE['MODX_themeMode'] : (int)mex_cfg($modx, 'manager_theme_mode', 3);
+    // cookie of the mode chosen in the manager: EVO_themeMode on Evo 3.x, MODX_themeMode on 1.4
+    $mode = 0;
+    foreach (array('EVO_themeMode', 'MODX_themeMode') as $cookie) {
+        if (isset($_COOKIE[$cookie]) && (int)$_COOKIE[$cookie] > 0 && (int)$_COOKIE[$cookie] < count($modes)) {
+            $mode = (int)$_COOKIE[$cookie];
+            break;
+        }
+    }
+    if (!$mode) {
+        $mode = (int)mex_cfg($modx, 'manager_theme_mode', 3);
+    }
     $bodyClass = !empty($modes[$mode]) ? $modes[$mode] : '';
 
     $jsLang = array(
         'processing'       => $lang['processing'],
         'nothing_selected' => $lang['nothing_selected'],
+        'files_none'       => $lang['files_none'],
+        'files_detected'   => $lang['files_detected'],
+        'files_detecting'  => $lang['files_detecting'],
+        'files_loading'    => $lang['files_loading'],
+        'files_empty_dir'  => $lang['files_empty_dir'],
+        'files_remove'     => $lang['files_remove'],
+        'files_error'      => $lang['files_error'],
     );
 
     $out = '<!DOCTYPE html>
-<html>
+<html class="' . mex_h($bodyClass) . '">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=' . mex_h($charset) . '" />
     <title>MakeExtras</title>
     <link rel="stylesheet" type="text/css" href="media/style/' . $theme . '/style.css" />
-    <link rel="stylesheet" type="text/css" href="' . $assets . 'css/style.css?v=' . mex_h($version) . '" />
+    <link rel="stylesheet" type="text/css" href="' . $assets . 'css/style.css?v=' . $cssV . '" />
     <script src="' . $assets . 'js/jquery.min.js"></script>
     <script src="' . $assets . 'js/tabpane.js"></script>
     <script src="' . $assets . 'js/stupidtable.min.js"></script>
     <script>var mexLang = ' . json_encode($jsLang) . ';</script>
-    <script src="' . $assets . 'js/makeextras.js?v=' . mex_h($version) . '"></script>
+    <script src="' . $assets . 'js/makeextras.js?v=' . $jsV . '"></script>
 </head>
 <body class="' . mex_h($bodyClass) . '">
-<h1><i class="fa fa-cube"></i> MakeExtras' . ($version !== '' ? ' <small>' . mex_h($version) . '</small>' : '') . '</h1>
+<h1><i class="fa fa-file-archive-o"></i> MakeExtras' . ($version !== '' ? ' <small>' . mex_h($version) . '</small>' : '') . '</h1>
 <div id="actions">
     <div class="btn-group">
         <a class="btn btn-secondary" href="index.php?a=106"><i class="fa fa-times-circle"></i><span>' . mex_h($lang['close']) . '</span></a>

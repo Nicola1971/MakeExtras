@@ -19,8 +19,9 @@ ul.mex-summary li {margin-bottom: 3px;}
 
 /* archive name */
 .mex-archive {margin-bottom: 15px;}
-.mex-name {display: flex; align-items: stretch; max-width: 420px;}
+.mex-name {display: flex; align-items: stretch; max-width: 520px;}
 .mex-name .form-control {flex: 1 1 auto;}
+.mex-name #mexCreate {flex: 0 0 auto; margin-left: 8px; white-space: nowrap;}
 .mex-name .mex-ext {padding: 0 10px; line-height: 2.2em; border: 1px solid rgba(0, 0, 0, .15); border-left: 0; background: rgba(0, 0, 0, .04);}
 .mex-check-label {display: block; margin-top: 1.9em;}
 .mex-check-label.mex-check-next {margin-top: 4px;}
@@ -54,8 +55,31 @@ ul.mex-summary li {margin-bottom: 3px;}
 .mex-el small {display: block; padding-left: 20px; line-height: 1.2;}
 .mex-badge {font-size: 10px; padding: 1px 5px; border-radius: 3px; background: #f0ad4e; color: #fff; margin-left: 4px;}
 
+/* files of assets/ */
+.mex-files {border-top: 1px dotted #dedede; margin-top: 10px; padding: 10px;}
+.mex-files > .info {display: block; margin: 3px 0 8px 0;}
+.mex-files-title {font-size: 1.1em; margin-bottom: 2px;}
+.mex-files-cols {display: flex; flex-wrap: wrap; gap: 10px 30px;}
+.mex-files-col {flex: 1 1 320px; min-width: 0;}
+.mex-files-list, .mex-tree, .mex-tree ul {list-style: none; margin: 0; padding: 0;}
+.mex-files-list li {padding: 2px 0; word-break: break-all;}
+.mex-files-list label {margin: 0; cursor: pointer;}
+.mex-file-off label span {text-decoration: line-through; opacity: .6;}
+.mex-file-remove {color: #999; margin-left: 4px;}
+.mex-file-remove:hover {color: #d9534f;}
+.mex-badge.mex-badge-info {background: #3697CD;}
+.mex-tree {border: 1px solid rgba(0, 0, 0, .1); border-radius: 3px; padding: 6px 8px; max-height: 420px; overflow: auto;}
+.mex-tree ul {padding-left: 18px;}
+.mex-tree .mex-node > ul {display: none;}
+.mex-tree .mex-node.mex-open > ul {display: block;}
+.mex-node-row {padding: 1px 0; white-space: nowrap;}
+.mex-dir > .mex-node-row {cursor: pointer; user-select: none;}
+.mex-node-row:hover {background: rgba(0, 0, 0, .04);}
+.mex-node-row .mex-node-check {margin: 0 2px 0 0; vertical-align: middle; cursor: pointer;}
+.mex-node-arrow {color: #657587;}
+.mex-tree-msg {padding: 2px 0 2px 20px;}
+
 /* buttons */
-.actionButtons.mex-buttons {display: block; margin-top: 15px; padding: 3px;}
 .btn.disabled {opacity: .5; pointer-events: auto;}
 table.makeextras th, table.makeextras td {font-size: 13px;}
 table.makeextras td.actions .btn {width: 3em; text-align: center;}
@@ -82,4 +106,7 @@ th[data-sort]:hover .mex-sort, th.mex-sorted .mex-sort {opacity: 1;}
 .darkness .mex-cat-head {background: rgba(255, 255, 255, .04);}
 .darkness .mex-cat-head:hover {background: rgba(255, 255, 255, .08);}
 .darkness .mex-cat-arrow {color: #aaa;}
+.darkness .mex-tree {border-color: rgba(255, 255, 255, .12);}
+.darkness .mex-node-row:hover {background: rgba(255, 255, 255, .06);}
+.darkness .mex-node-arrow {color: #aaa;}
 .darkness .mex-name .mex-ext {border-color: rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .05);}
