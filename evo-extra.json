@@ -1,0 +1,9 @@
+{
+  "name": "MakeExtras",
+  "type": "module",
+  "name_in_evo": "MakeExtras",
+  "category": "Manager",
+  "description": "Turn the elements of your site into an installable extra, in a few clicks.",
+  "author": "Nicola1971",
+  "image": "assets/modules/makeextras/thumb.webp"
+}
