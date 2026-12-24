@@ -1,4 +1,72 @@
 /* MakeExtras 1.0.0 */
+
+// theme mode changed in the manager while the module is open: Evo 3.5 updates
+// only some frames, so the page follows the value saved by the manager
+// (localStorage, then cookie: EVO_themeMode on 3.x, MODX_themeMode on 1.4)
+(function () {
+    var modes = ['', 'lightness', 'light', 'dark', 'darkness'];
+    var keys = ['EVO_themeMode', 'MODX_themeMode'];
+
+    function cookie(name) {
+        var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=(\\d+)'));
+        return m ? m[1] : null;
+    }
+
+    function saved() {
+        var i, v;
+        for (i = 0; i < keys.length; i++) {
+            try {
+                v = window.localStorage ? window.localStorage.getItem(keys[i]) : null;
+            } catch (e) {
+                v = null;
+            }
+            if (v === null) {
+                v = cookie(keys[i]);
+            }
+            v = parseInt(v, 10);
+            if (v > 0 && v < modes.length) {
+                return modes[v];
+            }
+        }
+        return '';
+    }
+
+    function apply() {
+        var mode = saved();
+        if (!mode || !document.body) {
+            return;
+        }
+        [document.documentElement, document.body].forEach(function (el) {
+            if (el.classList.contains(mode)) {
+                return;
+            }
+            modes.forEach(function (m) {
+                if (m) {
+                    el.classList.remove(m);
+                }
+            });
+            el.classList.add(mode);
+        });
+    }
+
+    window.addEventListener('storage', function (e) {
+        if (!e.key || keys.indexOf(e.key) > -1) {
+            apply();
+        }
+    });
+    window.addEventListener('focus', apply);
+    document.addEventListener('visibilitychange', apply);
+    // back on the page after the switch, if the browser sent no event
+    var last = 0;
+    document.addEventListener('mouseover', function () {
+        var now = Date.now();
+        if (now - last > 500) {
+            last = now;
+            apply();
+        }
+    }, {passive: true});
+})();
+
 jQuery(function ($) {
     var busy = false;
     var spinner = '<span class="spinner"><i class="fa fa-spinner fa-spin"></i></span> ';
