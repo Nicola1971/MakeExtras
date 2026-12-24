@@ -12,7 +12,7 @@ The counterpart of [MyExtras](https://github.com/Nicola1971/MyExtras): MakeExtra
 
 ## Installation
 
-Install the zip with the Extras module (or MyExtras). The module appears in **Modules > MakeExtras**, in the Admin category.
+Install the zip with the Extras module (or MyExtras). 
 
 ## Features
 
