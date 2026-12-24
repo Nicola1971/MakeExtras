@@ -4,6 +4,8 @@ Module for Evolution CMS that turns elements of a site into an installable extra
 
 The counterpart of [MyExtras](https://github.com/Nicola1971/MyExtras): MakeExtras creates the extras, MyExtras installs them.
 
+**more info and instructions:** https://www.tattoocms.it/extras/modules/makeextras.html
+
 ## Requirements
 
 - Evolution CMS 1.4.x, 3.x or 3.5.x
@@ -12,7 +14,7 @@ The counterpart of [MyExtras](https://github.com/Nicola1971/MyExtras): MakeExtra
 
 ## Installation
 
-Install the zip with the Extras module (or MyExtras). 
+Install the zip with the Extras module (or MyExtras).
 
 ## Features
 
