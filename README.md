@@ -23,7 +23,7 @@ Install the zip with the Extras module (or MyExtras).
 - **Files of assets/**: the folders used by the selected elements (paths like `assets/snippets/name/` in their code) are found and checked automatically; a tree of `assets/` adds or removes folders and single files.
 - **Options**: date and time in the archive name, properties with their default values (for extras to distribute), TVs without template assignments.
 - **Archives tab**: list of the created archives, sortable, with download and delete.
-- **Warnings** after each archive: TVs assigned to templates not included, disabled elements the installer will enable, snippets the installer would cut, empty elements.
+- **Warnings** after each archive: TVs assigned to templates not included, disabled elements the installer will enable, snippets the installer would cut, empty elements, unused text in the output widget parameters of the TVs, chunks used by the TVs and not included.
 - Light and dark manager themes, CSRF token on Evo 3.5, English and Italian.
 
 ## Archive structure

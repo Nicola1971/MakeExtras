@@ -19,6 +19,25 @@ class MakeExtrasExporter
 {
     const TYPES = array('templates', 'tvs', 'chunks', 'snippets', 'plugins', 'modules');
 
+    /**
+     * Output widgets of the TVs and their parameters, as in the TV form of
+     * Evolution 1.4, 3.1 and 3.5 (getTVDisplayFormat() reads only these).
+     */
+    const TV_WIDGETS = array(
+        'datagrid'      => array('cols', 'flds', 'cwidth', 'calign', 'ccolor', 'ctype', 'cpad', 'cspace', 'rowid', 'rgf', 'rgstyle', 'rgclass', 'rowsel', 'rhigh', 'psize', 'ploc', 'pclass', 'pstyle', 'head', 'foot', 'tblc', 'tbls', 'itmc', 'itms', 'aitmc', 'aitms', 'chdrc', 'chdrs', 'egmsg'),
+        'richtext'      => array('w', 'h', 'edt'),
+        'viewport'      => array('vpid', 'width', 'height', 'borsize', 'sbar', 'asize', 'aheight', 'awidth', 'stretch', 'class', 'style', 'attrib'),
+        'custom_widget' => array('output'),
+        'htmlentities'  => array(),
+        'date'          => array('format', 'default'),
+        'unixtime'      => array(),
+        'delim'         => array('format'),
+        'htmltag'       => array('tagname', 'tagid', 'class', 'style', 'attrib'),
+        'hyperlink'     => array('text', 'title', 'class', 'style', 'target', 'attrib'),
+        'image'         => array('alttext', 'hspace', 'vspace', 'borsize', 'align', 'name', 'class', 'id', 'style', 'attrib'),
+        'string'        => array('format'),
+    );
+
     /** @var object */
     private $modx;
     /** @var array */
@@ -33,6 +52,8 @@ class MakeExtrasExporter
     private $useDefaults = false;
     /** @var bool */
     private $noTvTemplates = false;
+    /** @var string[] names of the chunks in the archive */
+    private $chunkNames = array();
 
     public function __construct($modx, $installset = 'base')
     {
@@ -145,6 +166,9 @@ class MakeExtrasExporter
                 continue;
             }
             foreach ($this->fetch($type, $ids) as $row) {
+                if ($type === 'tvs') {
+                    $row['display_params'] = $this->widgetParams($row);
+                }
                 foreach ($cols[$type] as $col) {
                     if (isset($row[$col]) && $row[$col] !== '') {
                         $out[] = (string)$row[$col];
@@ -180,6 +204,13 @@ class MakeExtrasExporter
                 if (isset($templateNames[$id])) {
                     $selectedTemplates[$id] = $templateNames[$id];
                 }
+            }
+        }
+
+        $this->chunkNames = array();
+        if (!empty($sel['chunks']) && count($ids = $this->ids($sel['chunks']))) {
+            foreach ($this->fetch('chunks', $ids) as $row) {
+                $this->chunkNames[] = (string)$row['name'];
             }
         }
 
@@ -271,10 +302,15 @@ class MakeExtrasExporter
         if (count($missing)) {
             $this->warn('warn_tv_templates', array('name' => $name, 'templates' => implode(', ', $missing)));
         }
+        $row['display_params'] = $this->widgetParams($row);
         foreach (array('elements' => '@input_options', 'default_text' => '@input_default', 'display_params' => '@output_widget_params') as $col => $label) {
             if (preg_match('/[\r\n]/', (string)$row[$col])) {
                 $this->warn('warn_multiline', array('type' => 'TV', 'name' => $name, 'field' => ltrim($label, '@')));
             }
+        }
+        $missing = array_diff($this->tvChunks($row), $this->chunkNames);
+        if (count($missing)) {
+            $this->warn('warn_tv_chunk', array('name' => $name, 'chunks' => implode(', ', $missing)));
         }
         $caption = trim((string)$row['caption']) !== '' ? $row['caption'] : $name;
         $tags = array(
@@ -508,6 +544,66 @@ class MakeExtrasExporter
                 . (in_array($type, $listTypes, true) ? $options . ';' . $value : $value);
         }
         return implode(' ', $parts);
+    }
+
+    /**
+     * Parameters of the output widget of a TV. The TV form keeps in the field
+     * the parameters of the widgets chosen before, also when no widget is left
+     * and they are not shown any more: only the ones of the current widget are
+     * exported. Text that is not a widget parameter is reported.
+     */
+    private function widgetParams(array $row)
+    {
+        $params = trim((string)$row['display_params']);
+        $widget = (string)$row['display'];
+        if ($widget !== '' && !isset(self::TV_WIDGETS[$widget])) {
+            $this->warn('warn_tv_widget', array('name' => $row['name'], 'widget' => $widget));
+            return $params;
+        }
+        $keys = $widget !== '' ? self::TV_WIDGETS[$widget] : array();
+        $known = call_user_func_array('array_merge', array_values(self::TV_WIDGETS));
+        $keep = array();
+        $unknown = array();
+        foreach (explode('&', $params) as $part) {
+            $part = trim($part);
+            if ($part === '') {
+                continue;
+            }
+            // same rule as getTVDisplayFormat(): name=value, any other "=" is written %3D
+            $pair = explode('=', $part);
+            if (count($pair) === 2 && in_array($pair[0], $keys, true)) {
+                $keep[] = '&' . $part;
+            } elseif (count($pair) !== 2 || !in_array($pair[0], $known, true)) {
+                $unknown[] = '&' . $part;
+            }
+        }
+        if (count($unknown)) {
+            $text = $this->line(implode('', $unknown));
+            $short = mb_substr($text, 0, 80, 'UTF-8');
+            $this->warn('warn_tv_widget_params', array('name' => $row['name'], 'text' => $short . ($short !== $text ? '...' : '')));
+        }
+        return implode('', $keep);
+    }
+
+    /**
+     * Chunks a TV reads with the @CHUNK binding: options, default value and
+     * output of the Custom Widget.
+     *
+     * @return string[]
+     */
+    private function tvChunks(array $row)
+    {
+        $values = array((string)$row['elements'], (string)$row['default_text']);
+        if ($row['display'] === 'custom_widget' && preg_match('/&output=([^&]*)/', (string)$row['display_params'], $m)) {
+            $values[] = str_replace(array('%3D', '%26'), array('=', '&'), $m[1]);
+        }
+        $names = array();
+        foreach ($values as $value) {
+            if (strpos($value, '@CHUNK') === 0 && trim(substr($value, 6)) !== '') {
+                $names[] = trim(substr($value, 6));
+            }
+        }
+        return array_unique($names);
     }
 
     private function checkProperties($type, array $row)

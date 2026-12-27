@@ -1,6 +1,6 @@
 <?php
 /**
- * MakeExtras 1.0.0 for Evolution CMS 1.4.x (PHP 7.4 - 8.4)
+ * MakeExtras 1.0.1 for Evolution CMS 1.4.x (PHP 7.4 - 8.4)
  *
  * Creates installable archives (.zip) with the .tpl files of the selected
  * elements, in the structure of the Evolution installer (install/assets/...).
@@ -25,7 +25,7 @@ require_once $mexPath . 'includes/functions.php';
 require_once $mexPath . 'classes/MakeExtrasExporter.php';
 require_once $mexPath . 'classes/MakeExtrasAssets.php';
 
-$mexVersion = '1.0.0';
+$mexVersion = '1.0.1';
 $mexModuleId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $mexLang = mex_load_lang($mexPath . 'lang/', mex_cfg($modx, 'manager_language', 'english'));
 
@@ -174,8 +174,7 @@ if ($opcode !== '') {
                         throw new RuntimeException($mexLang['zip_error'] . ': ' . $archive);
                     }
                     $dl = $mexUrl . '&mex_dl=' . rawurlencode($archive);
-                    $msg = '<h2><i class="fa fa-info-circle"></i> ' . mex_h($mexLang['archive_created']) . '</h2>'
-                        . '<p><a class="btn btn-secondary textlink" href="' . mex_h($dl) . '"><i class="fa fa-download"></i> ' . mex_h($archive) . '</a> '
+                    $msg = '<p><b>' . mex_h($mexLang['archive_created']) . '</b> <a class="btn btn-secondary mex-dl" href="' . mex_h($dl) . '"><i class="fa fa-download"></i> ' . mex_h($archive) . '</a> '
                         . mex_h(mex_ph($mexLang['archive_summary'], array('files' => count($pkg['files']), 'size' => mex_size(filesize($mexExportDir . $archive))))) . '</p><ul class="mex-summary">';
                     foreach (MakeExtrasExporter::TYPES as $type) {
                         if (!empty($pkg['summary'][$type])) {
@@ -191,7 +190,7 @@ if ($opcode !== '') {
                         $pkg['warnings'][] = array('warn_file_skipped', array('path' => $skip));
                     }
                     if (count($pkg['warnings'])) {
-                        $w = '<b><i class="fa fa-exclamation-triangle"></i> ' . mex_h($mexLang['warnings']) . '</b><ul class="mex-summary">';
+                        $w = '<b>' . mex_h($mexLang['warnings']) . '</b><ul class="mex-summary">';
                         foreach ($pkg['warnings'] as $warning) {
                             $w .= '<li>' . mex_h(mex_ph($mexLang[$warning[0]], $warning[1])) . '</li>';
                         }
@@ -214,7 +213,7 @@ if ($opcode !== '') {
                 if ($file === false) {
                     $result[] = array('alert', mex_h($mexLang['invalid_file']) . ': <b>' . mex_h($filename) . '</b>');
                 } elseif (@unlink($mexExportDir . $file)) {
-                    $result[] = array('success', '<i class="fa fa-info-circle"></i> <b>' . mex_h($file) . '</b> ' . mex_h($mexLang['deleted']));
+                    $result[] = array('success', '<b>' . mex_h($file) . '</b> ' . mex_h($mexLang['deleted']));
                     $modx->logEvent(0, 1, 'Archive deleted: ' . mex_h($file), 'MakeExtras');
                 } else {
                     $result[] = array('alert', mex_h($mexLang['file']) . ' <b>' . mex_h($file) . '</b> ' . mex_h($mexLang['not_writable']));
@@ -231,7 +230,7 @@ if ($opcode !== '') {
 if ($mexDir['error'] !== '') {
     $mexMessages[] = array('alert', $mexDir['error']);
 } elseif (!$mexDir['protected']) {
-    $mexMessages[] = array('alert', '<i class="fa fa-exclamation-triangle"></i> ' . mex_h($mexLang['folder_not_protected']));
+    $mexMessages[] = array('alert', mex_h($mexLang['folder_not_protected']));
 }
 if (!class_exists('ZipArchive')) {
     $mexMessages[] = array('alert', mex_h($mexLang['zip_missing']));

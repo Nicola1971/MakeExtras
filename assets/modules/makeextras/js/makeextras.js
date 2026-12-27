@@ -1,4 +1,4 @@
-/* MakeExtras 1.0.0 */
+/* MakeExtras */
 
 // theme mode changed in the manager while the module is open: Evo 3.5 updates
 // only some frames, so the page follows the value saved by the manager
@@ -76,6 +76,32 @@ jQuery(function ($) {
     function text(s) {
         return $('<span>').text(s || '').html();
     }
+
+    // tabs: the open one is kept while the module is used
+    function showTab(id) {
+        if (!$('.mex-tab[data-tab="' + id + '"]').length) {
+            return;
+        }
+        $('.mex-tab').each(function () {
+            $(this).attr('aria-pressed', $(this).attr('data-tab') === id ? 'true' : 'false');
+        });
+        $('.mex-page').each(function () {
+            this.hidden = this.id !== id;
+        });
+        try {
+            window.sessionStorage.setItem('makeextras_tab', id);
+        } catch (e) {}
+    }
+    $('.mex-tab').on('click', function () {
+        showTab($(this).attr('data-tab'));
+    });
+    try {
+        showTab(window.sessionStorage.getItem('makeextras_tab') || 'tabCreate');
+    } catch (e) {}
+
+    $(document).on('click', '.mex-close', function () {
+        $(this).closest('.mex-msg').remove();
+    });
 
     // elements not hidden by the search filter
     function active($scope) {
@@ -210,7 +236,7 @@ jQuery(function ($) {
         if ($a.hasClass('btn-load')) {
             $a.html(spinner + text(lang.processing));
         }
-        $('.message').html('<div class="alert alert-progress">' + spinner + text(lang.processing) + '</div>');
+        $('.message').html('<div class="mex-msg mex-info">' + spinner + text(lang.processing) + '</div>');
         $('html, body').scrollTop(0);
         form.submit();
         return false;

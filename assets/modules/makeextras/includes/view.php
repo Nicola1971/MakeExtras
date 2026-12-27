@@ -53,7 +53,6 @@ if (isset($mexByCat[0])) {
 
 $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, strlen($mexBase)) : $mexExportDir;
 ?>
-<div class="sectionBody">
 <form id="mexForm" method="post" action="<?= mex_h($mexUrl) ?>">
     <input type="hidden" name="opcode" value="" />
     <input type="hidden" name="filename" value="" />
@@ -61,34 +60,32 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
     <input type="hidden" name="mex_files" value="" />
     <input type="hidden" name="mex_token" value="<?= mex_h($mexToken) ?>" />
 
-<div class="tab-pane" id="makeExtrasPane">
+<div class="mex-tabs">
+        <button type="button" class="mex-tab" data-tab="tabCreate" aria-pressed="true"><i class="fa fa-file-archive-o" aria-hidden="true"></i> <?= mex_h($mexLang['tab_create']) ?></button>
+        <button type="button" class="mex-tab" data-tab="tabArchives" aria-pressed="false"><i class="fa fa-archive" aria-hidden="true"></i> <?= mex_h($mexLang['tab_archives']) ?> <span class="mex-count"><?= count($mexArchives) ?></span></button>
+        <button type="button" class="mex-tab" data-tab="tabHelp" aria-pressed="false"><i class="fa fa-question-circle" aria-hidden="true"></i> <?= mex_h($mexLang['tab_help']) ?></button>
+    </div>
+    <div class="mex-panel">
 
     <!-- ============================================================ create -->
-    <div class="tab-page" id="tabCreate">
-        <h2 class="tab"><i class="fa fa-file-archive-o"></i> <?= mex_h($mexLang['tab_create']) ?></h2>
-        <div class="container container-body">
+    <div class="mex-page" id="tabCreate">
+        <div class="mex-body">
 
-            <div class="mex-archive row form-row">
-                <div class="col-md-6">
-                    <label for="mexName"><b><?= mex_h($mexLang['archive_name']) ?></b></label>
-                    <div class="mex-name">
-                        <input type="text" class="form-control" id="mexName" name="mex_name" maxlength="80" value="<?= mex_h($mexLastName) ?>" placeholder="extra-name" />
-                        <span class="mex-ext">.zip</span>
-                        <?php if ($mexTotal) { ?>
-                        <a href="#" id="mexCreate" class="btn btn-success btn-load" data-opcode="create"><i class="fa fa-file-archive-o"></i> <?= mex_h($mexLang['create_archive']) ?></a>
-                        <?php } ?>
-                    </div>
-                    <small class="info"><?= mex_h($mexLang['archive_name_help']) ?></small>
+            <div class="mex-bar">
+                <div class="mex-name">
+                    <input type="text" class="form-control" id="mexName" name="mex_name" maxlength="80" value="<?= mex_h($mexLastName) ?>" placeholder="extra-name" aria-label="<?= mex_h($mexLang['archive_name']) ?>" title="<?= mex_h($mexLang['archive_name_help']) ?>" />
+                    <span class="mex-ext">.zip</span>
                 </div>
-                <div class="col-md-6">
-                    <label class="mex-check-label"><input type="checkbox" name="mex_date" value="1" /> <?= mex_h($mexLang['add_date']) ?></label>
-                    <label class="mex-check-label mex-check-next"><input type="checkbox" name="mex_defaults" value="1"<?= $mexDefaults ? ' checked' : '' ?> /> <?= mex_h($mexLang['use_defaults']) ?></label>
-                    <small class="info"><?= mex_h($mexLang['use_defaults_help']) ?></small>
-                    <label class="mex-check-label mex-check-next"><input type="checkbox" name="mex_no_tv_tpl" value="1"<?= $mexNoTvTpl ? ' checked' : '' ?> /> <?= mex_h($mexLang['no_tv_templates']) ?></label>
-                    <small class="info"><?= mex_h($mexLang['no_tv_templates_help']) ?></small>
-                    <p class="info"><?= mex_h($mexLang['archives_folder']) ?>: <b><?= mex_h($mexShowDir) ?></b>
-                        <?php if ($mexDir['protected']) { ?> <i class="fa fa-lock" title="<?= mex_h($mexLang['folder_protected']) ?>"></i><?php } ?></p>
-                </div>
+                <?php if ($mexTotal) { ?>
+                <button type="button" id="mexCreate" class="btn btn-success btn-load" data-opcode="create"><i class="fa fa-file-archive-o" aria-hidden="true"></i> <?= mex_h($mexLang['create_archive']) ?></button>
+                <?php } ?>
+            </div>
+            <small class="info mex-hint"><?= mex_h($mexLang['archive_name']) ?>: <?= mex_h($mexLang['archive_name_help']) ?></small>
+
+            <div class="mex-options">
+                <label><input type="checkbox" name="mex_date" value="1" /> <?= mex_h($mexLang['add_date']) ?></label>
+                <label title="<?= mex_h($mexLang['use_defaults_help']) ?>"><input type="checkbox" name="mex_defaults" value="1"<?= $mexDefaults ? ' checked' : '' ?> /> <?= mex_h($mexLang['use_defaults']) ?> <i class="fa fa-question-circle info" aria-hidden="true"></i></label>
+                <label title="<?= mex_h($mexLang['no_tv_templates_help']) ?>"><input type="checkbox" name="mex_no_tv_tpl" value="1"<?= $mexNoTvTpl ? ' checked' : '' ?> /> <?= mex_h($mexLang['no_tv_templates']) ?> <i class="fa fa-question-circle info" aria-hidden="true"></i></label>
             </div>
 
             <?php if (!$mexTotal) { ?>
@@ -96,19 +93,19 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
             <?php } else { ?>
 
             <div class="mex-toolbar">
-                <label class="mex-all"><input type="checkbox" id="mexCheckAll" /> <b><?= mex_h($mexLang['select_all']) ?></b> (<?= (int)$mexTotal ?>)</label>
+                <label class="mex-all"><input type="checkbox" id="mexCheckAll" /> <b><?= mex_h($mexLang['select_all']) ?></b> <span class="mex-count"><?= (int)$mexTotal ?></span></label>
                 <span class="mex-types">
                     <span class="info"><?= mex_h($mexLang['select_by_type']) ?>:</span>
                     <?php foreach ($mexTypeCount as $type => $n) {
                         if (!$n) {
                             continue;
                         } ?>
-                        <label><input type="checkbox" class="mex-type-check" value="<?= mex_h($type) ?>" /> <i class="fa <?= $mexIcons[$type] ?>"></i> <?= mex_h($mexLang['type_' . $type]) ?> <span class="info">(<?= (int)$n ?>)</span></label>
+                        <label class="mex-dot mex-t-<?= mex_h($type) ?>"><input type="checkbox" class="mex-type-check" value="<?= mex_h($type) ?>" /> <?= mex_h($mexLang['type_' . $type]) ?> <span class="mex-count"><?= (int)$n ?></span></label>
                     <?php } ?>
                 </span>
             </div>
             <div class="mex-toolbar">
-                <input type="text" class="form-control mex-search" id="mexSearch" placeholder="<?= mex_h($mexLang['search']) ?>" />
+                <input type="search" class="form-control mex-search" id="mexSearch" placeholder="<?= mex_h($mexLang['search']) ?>" aria-label="<?= mex_h($mexLang['search']) ?>" />
                 <a href="#" id="mexExpandAll"><i class="fa fa-plus-square-o"></i> <?= mex_h($mexLang['expand_all']) ?></a>
                 <a href="#" id="mexCollapseAll"><i class="fa fa-minus-square-o"></i> <?= mex_h($mexLang['collapse_all']) ?></a>
                 <span class="mex-selected"><b id="mexSelCount">0</b> <?= mex_h($mexLang['selected']) ?></span>
@@ -125,7 +122,7 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
                         <i class="fa fa-angle-right fa-fw mex-cat-arrow"></i>
                         <input type="checkbox" class="mex-cat-check" />
                         <span class="mex-cat-name"><i class="fa fa-folder-o"></i> <b><?= mex_h($catName) ?></b></span>
-                        <span class="mex-cat-count info">0/<?= (int)$catTotal ?></span>
+                        <span class="mex-cat-count mex-count">0/<?= (int)$catTotal ?></span>
                     </div>
                     <div class="mex-cat-body">
                         <?php foreach (MakeExtrasExporter::TYPES as $type) {
@@ -133,7 +130,7 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
                                 continue;
                             } ?>
                         <div class="mex-type">
-                            <div class="mex-type-title"><i class="fa <?= $mexIcons[$type] ?>"></i> <?= mex_h($mexLang['type_' . $type]) ?></div>
+                            <div class="mex-type-title mex-t-<?= mex_h($type) ?>"><i class="fa <?= $mexIcons[$type] ?>" aria-hidden="true"></i> <?= mex_h($mexLang['type_' . $type]) ?></div>
                             <ul>
                                 <?php foreach ($mexByCat[$catId][$type] as $el) {
                                     $search = function_exists('mb_strtolower') ? mb_strtolower($el['name'] . ' ' . $el['caption'] . ' ' . strip_tags($el['description']), 'UTF-8') : strtolower($el['name'] . ' ' . $el['caption'] . ' ' . strip_tags($el['description'])); ?>
@@ -155,7 +152,7 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
             </div>
 
             <div class="mex-files" id="mexFiles" data-url="<?= mex_h($mexUrl) ?>">
-                <div class="mex-files-title"><i class="fa fa-folder-open-o"></i> <b><?= mex_h($mexLang['files_title']) ?></b></div>
+                <div class="mex-files-title"><i class="fa fa-folder-open-o" aria-hidden="true"></i> <b><?= mex_h($mexLang['files_title']) ?></b></div>
                 <small class="info"><?= mex_h($mexLang['files_help']) ?></small>
                 <div class="mex-files-cols">
                     <div class="mex-files-col">
@@ -176,9 +173,10 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
     </div>
 
     <!-- ============================================================ archives -->
-    <div class="tab-page" id="tabArchives">
-        <h2 class="tab"><i class="fa fa-archive"></i> <?= mex_h($mexLang['tab_archives']) ?> (<?= count($mexArchives) ?>)</h2>
-        <div class="container container-body">
+    <div class="mex-page" id="tabArchives" hidden>
+        <div class="mex-body">
+            <p class="mex-folder"><i class="fa fa-folder-open-o" aria-hidden="true"></i> <?= mex_h($mexLang['archives_folder']) ?>: <b><?= mex_h($mexShowDir) ?></b>
+                <?php if ($mexDir['protected']) { ?><i class="fa fa-lock" title="<?= mex_h($mexLang['folder_protected']) ?>"></i><?php } ?></p>
             <?php if (!count($mexArchives)) { ?>
                 <p class="info"><?= mex_h($mexLang['no_archives']) ?></p>
             <?php } else { ?>
@@ -212,13 +210,11 @@ $mexShowDir = (strpos($mexExportDir, $mexBase) === 0) ? substr($mexExportDir, st
     </div>
 
     <!-- ============================================================ help -->
-    <div class="tab-page" id="tabHelp">
-        <h2 class="tab"><i class="fa fa-question-circle"></i> <?= mex_h($mexLang['tab_help']) ?></h2>
-        <div class="container container-body mex-help">
+    <div class="mex-page" id="tabHelp" hidden>
+        <div class="mex-body mex-help">
             <?= $mexLang['help_html'] ?>
         </div>
     </div>
 
 </div>
 </form>
-</div>

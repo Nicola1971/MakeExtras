@@ -1,112 +1,140 @@
-/* MakeExtras 1.0.0 - based on the EvoBackup style */
-h2 {border-bottom: 1px dotted #dedede; padding: 10px;}
-h3 {color: #3697CD;}
-h2.tab a {text-decoration: none !important;}
-p {padding-left: 10px; margin-bottom: 10px;}
-.info {color: #777;}
-.info b {color: #3697CD;}
-.alert {padding: 20px; background-color: #f44336; color: white; margin-bottom: 5px;}
-.alert.alert-progress {font-size: 22px; padding: 20px; background-color: #D9EDF7; border-color: #B6D3E1; color: #31708F; margin-bottom: 5px;}
-.mex-warning {padding: 20px; background-color: #f0ad4e; color: #fff; margin-bottom: 5px;}
-.success {padding: 20px; background-color: #07b922; color: white; margin-bottom: 5px;}
-.success h2, .alert h2, .mex-warning h2 {border: 0; padding: 0 0 10px 0; color: inherit;}
-.success a.textlink, .success a.textlink:link {background: #fff; border-color: #fff; color: #333 !important; margin-right: 10px;}
-.success a.textlink:hover {background: #f2f2f2;}
-.closebtn {margin-left: 15px; color: white; font-weight: bold; float: right; font-size: 22px; line-height: 20px; cursor: pointer; transition: 0.3s;}
-.closebtn:hover {color: black;}
-ul.mex-summary {margin: 5px 0 0 0; padding-left: 20px;}
-ul.mex-summary li {margin-bottom: 3px;}
+/* MakeExtras - same look as MyExtras and MyRepo */
+.mex {--mex-accent: #0e80cb; --mex-soft: rgba(14, 128, 203, .09); --mex-panel: #fff; --mex-line: #dfe3e8; --mex-muted: #667080; --mex-del: #c9302c;}
+.mex.darkness {--mex-accent: #4fb0ee; --mex-soft: rgba(79, 176, 238, .14); --mex-panel: #282c34; --mex-line: #414449; --mex-muted: #a3a9b3; --mex-del: #f0625d;}
+body.mex {min-height: 100vh; box-sizing: border-box;}
+body.mex:not(.darkness) {background: #fafafa !important;}
+.mex [hidden] {display: none !important;}
 
-/* archive name */
-.mex-archive {margin-bottom: 15px;}
-.mex-name {display: flex; align-items: stretch; max-width: 520px;}
-.mex-name .form-control {flex: 1 1 auto;}
-.mex-name #mexCreate {flex: 0 0 auto; margin-left: 8px; white-space: nowrap;}
-.mex-name .mex-ext {padding: 0 10px; line-height: 2.2em; border: 1px solid rgba(0, 0, 0, .15); border-left: 0; background: rgba(0, 0, 0, .04);}
-.mex-check-label {display: block; margin-top: 1.9em;}
-.mex-check-label.mex-check-next {margin-top: 4px;}
-.mex-archive .info {display: block; padding-left: 0; margin-top: 5px;}
+.mex .mex-title {margin: 0 20px 15px; padding: 12px 0 10px; border-bottom: 3px solid var(--mex-accent);}
+.mex .mex-title .fa {color: var(--mex-accent);}
+.mex-ver {display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 10px; background: #0e80cb; color: #fff; font-size: 12px; font-weight: 600; line-height: 1.5; vertical-align: middle;}
+.mex-main {padding: 0 20px 30px;}
+.mex .info {color: var(--mex-muted);}
+.mex label {margin: 0; cursor: pointer;}
+.mex input[type="checkbox"] {margin: 0 3px 0 0; vertical-align: -2px; cursor: pointer; accent-color: var(--mex-accent);}
+.mex-count {display: inline-block; min-width: 20px; margin-left: 2px; padding: 0 6px; border-radius: 10px; background: var(--mex-soft); color: inherit; font-size: 11px; line-height: 18px; text-align: center; white-space: nowrap;}
 
-/* toolbars */
-.mex-toolbar {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 8px 10px; border-top: 1px dotted #dedede;}
-.mex-toolbar label {margin: 0; cursor: pointer; white-space: nowrap;}
-.mex-types label {margin-left: 12px;}
-.mex-search {max-width: 280px;}
+/* types: same colors as MyExtras and MyRepo */
+.mex-t-snippets {--t: #0e80cb;}
+.mex-t-chunks {--t: #7a5cc4;}
+.mex-t-plugins {--t: #2e9e5b;}
+.mex-t-modules {--t: #e8833a;}
+.mex-t-templates {--t: #1aa3b5;}
+.mex-t-tvs {--t: #d4477f;}
+
+/* tabs. !important: the manager theme draws every <button> with border and background */
+.mex-tabs {display: flex; flex-wrap: wrap; gap: 4px;}
+.mex-tab {transition: none !important; height: 38px; margin: 0; padding: 0 14px !important; line-height: 34px !important; border: 1px solid transparent !important; border-top-width: 3px !important; border-bottom: 0 !important; border-radius: 4px 4px 0 0 !important; background: transparent !important; box-shadow: none !important; color: var(--mex-muted) !important; font-size: 13px; cursor: pointer;}
+.mex-tab:hover {background: var(--mex-soft) !important;}
+.mex-tab[aria-pressed="true"] {position: relative; z-index: 1; margin-bottom: -1px; height: 39px; background: var(--mex-panel) !important; border-color: var(--mex-accent) var(--mex-line) !important; color: var(--mex-accent) !important; font-weight: 600;}
+.mex-tab .fa {margin: 0 2px 0 0;}
+.mex-tab:focus-visible, .mex-close:focus-visible {outline: 2px solid var(--mex-accent) !important; outline-offset: 1px;}
+.mex-tab:focus:not(:focus-visible) {outline: 0 !important;}
+.mex-panel {background: var(--mex-panel); border: 1px solid var(--mex-line); border-radius: 0 4px 4px 4px;}
+.mex-body {padding: 16px;}
+
+/* archive name and options */
+.mex-bar {display: flex; flex-wrap: wrap; gap: 6px;}
+.mex-name {display: flex; flex: 1 1 260px;}
+.mex-bar .form-control, .mex-bar .btn, .mex-ext {height: 40px !important; margin: 0 !important;}
+.mex-bar .form-control {flex: 1 1 auto; width: auto; min-width: 0; padding: 0 12px; font-size: 14px; border-radius: 4px 0 0 4px !important;}
+.mex-ext {padding: 0 12px; line-height: 38px; border: 1px solid var(--mex-line); border-left: 0; border-radius: 0 4px 4px 0; background: var(--mex-soft); color: var(--mex-muted);}
+.mex-bar .btn {padding: 0 14px !important; line-height: 38px; border-radius: 4px !important;}
+.mex .btn.disabled {opacity: .5; pointer-events: auto;}
+.mex-hint {display: block; margin: 5px 0 12px;}
+.mex-options {display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 8px; padding: 10px 14px; border: 1px solid var(--mex-line); border-left: 3px solid var(--mex-accent); border-radius: 4px;}
+
+/* selection */
+.mex-toolbar {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 8px 0;}
+.mex-toolbar label {white-space: nowrap;}
+.mex-toolbar a {color: var(--mex-accent);}
+.mex-types {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
+.mex-dot {padding: 4px 8px 4px 10px; border: 1px solid var(--mex-line); border-left: 3px solid var(--t); border-radius: 4px;}
+.mex-dot:hover {background: var(--mex-soft);}
+.mex .mex-search {flex: 1 1 200px; width: auto; height: 40px; padding: 0 12px; font-size: 14px; border-radius: 4px;}
 .mex-selected {margin-left: auto;}
-.mex-selected b {color: #3697CD; font-size: 1.2em;}
+.mex-selected b {color: var(--mex-accent); font-size: 1.2em;}
 
 /* categories */
-.mex-cats {border-top: 1px dotted #dedede; padding-top: 10px;}
-.mex-cat {border: 1px solid rgba(0, 0, 0, .1); border-radius: 3px; margin-bottom: 6px;}
-.mex-cat.mex-has-sel {border-color: #5cb85c;}
-.mex-cat-head {display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: rgba(0, 0, 0, .03); cursor: pointer; user-select: none;}
-.mex-cat-head:hover {background: rgba(0, 0, 0, .06);}
-.mex-cat-head .mex-cat-check {margin: 0; cursor: pointer;}
+.mex-cats {padding-top: 6px;}
+.mex-cat {margin-bottom: 6px; border: 1px solid var(--mex-line); border-left: 3px solid var(--mex-line); border-radius: 4px;}
+.mex-cat.mex-has-sel {border-left-color: var(--mex-accent);}
+.mex-cat-head {display: flex; align-items: center; gap: 6px; padding: 9px 12px; cursor: pointer; user-select: none;}
+.mex-cat-head:hover {background: var(--mex-soft);}
 .mex-cat-name {flex: 1 1 auto;}
-.mex-cat-arrow {color: #657587;}
+.mex-cat-arrow, .mex-node-arrow {color: var(--mex-muted);}
+.mex-has-sel .mex-cat-count {background: #0e80cb; color: #fff;}
 .mex-cat.mex-collapsed .mex-cat-body {display: none;}
-.mex-cat-body {display: flex; flex-wrap: wrap; gap: 0 30px; padding: 8px 10px 4px 32px;}
-.mex-type {min-width: 220px; flex: 1 1 260px; margin-bottom: 8px;}
-.mex-type-title {font-weight: bold; color: #3697CD; margin-bottom: 4px;}
+.mex-cat-body {display: flex; flex-wrap: wrap; gap: 0 30px; padding: 10px 12px 4px 34px; border-top: 1px solid var(--mex-line);}
+.mex-type {flex: 1 1 260px; min-width: 220px; margin-bottom: 10px;}
+.mex-type-title {margin-bottom: 4px; font-weight: 600;}
+.mex-type-title .fa {margin-right: 3px; color: var(--t);}
 .mex-type ul {list-style: none; margin: 0; padding: 0;}
 .mex-el {padding: 2px 0;}
 .mex-el.mex-filtered {display: none;}
-.mex-el label {margin: 0; cursor: pointer;}
-.mex-el small {display: block; padding-left: 20px; line-height: 1.2;}
-.mex-badge {font-size: 10px; padding: 1px 5px; border-radius: 3px; background: #f0ad4e; color: #fff; margin-left: 4px;}
+.mex-el small {display: block; padding-left: 20px; line-height: 1.3;}
+.mex-badge {margin-left: 4px; padding: 1px 8px; border-radius: 10px; background: #fdf4e0; color: #6e4b00; font-size: 11px; white-space: nowrap;}
+.mex-badge.mex-badge-info {background: var(--mex-soft); color: var(--mex-accent);}
+.darkness .mex-badge:not(.mex-badge-info) {background: #3a301a; color: #f0d79c;}
 
 /* files of assets/ */
-.mex-files {border-top: 1px dotted #dedede; margin-top: 10px; padding: 10px;}
-.mex-files > .info {display: block; margin: 3px 0 8px 0;}
-.mex-files-title {font-size: 1.1em; margin-bottom: 2px;}
-.mex-files-cols {display: flex; flex-wrap: wrap; gap: 10px 30px;}
+.mex-files {margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--mex-line);}
+.mex-files > .info {display: block; margin: 3px 0 10px;}
+.mex-files-title {font-size: 14px;}
+.mex-files-title .fa {color: var(--mex-accent);}
+.mex-files-cols {display: flex; flex-wrap: wrap; gap: 12px 30px;}
 .mex-files-col {flex: 1 1 320px; min-width: 0;}
 .mex-files-list, .mex-tree, .mex-tree ul {list-style: none; margin: 0; padding: 0;}
 .mex-files-list li {padding: 2px 0; word-break: break-all;}
-.mex-files-list label {margin: 0; cursor: pointer;}
 .mex-file-off label span {text-decoration: line-through; opacity: .6;}
-.mex-file-remove {color: #999; margin-left: 4px;}
-.mex-file-remove:hover {color: #d9534f;}
-.mex-badge.mex-badge-info {background: #3697CD;}
-.mex-tree {border: 1px solid rgba(0, 0, 0, .1); border-radius: 3px; padding: 6px 8px; max-height: 420px; overflow: auto;}
+.mex-file-remove {margin-left: 4px; color: var(--mex-muted);}
+.mex-file-remove:hover {color: var(--mex-del);}
+.mex .mex-tree {max-height: 420px; padding: 8px 10px; border: 1px solid var(--mex-line); border-radius: 4px; overflow: auto;}
 .mex-tree ul {padding-left: 18px;}
 .mex-tree .mex-node > ul {display: none;}
 .mex-tree .mex-node.mex-open > ul {display: block;}
 .mex-node-row {padding: 1px 0; white-space: nowrap;}
+.mex-node-row:hover {background: var(--mex-soft);}
 .mex-dir > .mex-node-row {cursor: pointer; user-select: none;}
-.mex-node-row:hover {background: rgba(0, 0, 0, .04);}
-.mex-node-row .mex-node-check {margin: 0 2px 0 0; vertical-align: middle; cursor: pointer;}
-.mex-node-arrow {color: #657587;}
 .mex-tree-msg {padding: 2px 0 2px 20px;}
 
-/* buttons */
-.btn.disabled {opacity: .5; pointer-events: auto;}
-table.makeextras th, table.makeextras td {font-size: 13px;}
-table.makeextras td.actions .btn {width: 3em; text-align: center;}
-.btn.mex-action {background: transparent; border: 0; color: #555; box-shadow: none;}
-.btn.mex-action:hover {color: #1377c5; background: transparent;}
-.btn.mex-action-delete:hover {color: #d9534f;}
+/* archives */
+.mex-folder {margin: 0 0 10px; color: var(--mex-muted);}
+.mex .makeextras {margin: 0; background: transparent;}
+.mex .makeextras th, .mex .makeextras td {padding: 9px 14px; border-color: var(--mex-line); font-size: 13px; vertical-align: middle;}
+.mex .makeextras tbody tr:hover td {background: var(--mex-soft);}
 /* the manager sets "color: inherit" on the cells in dark mode: the color goes on the table */
-.darkness .table.data.makeextras {color: #ccc;}
-.darkness .table.data.makeextras .actions .btn.mex-action {color: #ccc;}
-.darkness .table.data.makeextras .actions .btn.mex-action:hover {color: #fff;}
-.darkness .table.data.makeextras .actions .btn.mex-action-delete:hover {color: #f0625d;}
+.mex.darkness .makeextras {color: #ccc;}
+.mex .btn.mex-action {width: 2.6em; padding: 4px 0; border: 0; background: transparent; box-shadow: none; color: var(--mex-accent); text-align: center;}
+.mex .btn.mex-action:hover {background: var(--mex-soft);}
+.mex .btn.mex-action .fa {margin: 0;}
+.mex .btn.mex-action-delete:hover {color: var(--mex-del);}
 th[data-sort] {cursor: pointer; white-space: nowrap;}
-th[data-sort] .mex-sort {opacity: .4; margin-left: 3px;}
+th[data-sort] .mex-sort {margin-left: 3px; opacity: .35;}
+th.mex-sorted {color: var(--mex-accent) !important;}
 th[data-sort]:hover .mex-sort, th.mex-sorted .mex-sort {opacity: 1;}
-.mex-help h3 {margin-top: 15px;}
-.mex-help ul {padding-left: 30px;}
+
+/* messages */
+.mex-msg {margin-bottom: 8px; padding: 10px 14px; border: 1px solid; border-radius: 4px;}
+.mex-msg p {margin: 0;}
+.mex-msg ul.mex-summary {margin: 6px 0 0; padding-left: 20px; max-height: 260px; overflow: auto;}
+.mex-msg .mex-dl {margin: 0 6px;}
+.mex-close {float: right; width: 28px; height: 28px; margin: -5px -8px 0 8px; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: inherit !important; font-size: 24px !important; line-height: 26px !important; cursor: pointer; opacity: .65;}
+.mex-close:hover, .mex-close:focus {opacity: 1;}
+.mex-ok {background: #e8f6ea; border-color: #a9d8b0; color: #1d5a28;}
+.mex-info {background: #e8f3fb; border-color: #a8cfea; color: #134f78;}
+.mex-warn {background: #fdf4e0; border-color: #ecd197; color: #6e4b00;}
+.mex-error {background: #fbeaea; border-color: #e6aeae; color: #842020;}
+.darkness .mex-ok {background: #1f3524; border-color: #35633f; color: #b5e0bd;}
+.darkness .mex-info {background: #1c3140; border-color: #2f5876; color: #b3d8f0;}
+.darkness .mex-warn {background: #3a301a; border-color: #6d5826; color: #f0d79c;}
+.darkness .mex-error {background: #3d2222; border-color: #743a3a; color: #f0b9b9;}
+
+/* help */
+.mex-help {max-width: 900px;}
+.mex-help h3 {margin: 18px 0 6px; color: var(--mex-accent);}
+.mex-help h3:first-child {margin-top: 0;}
+.mex-help ul {padding-left: 24px;}
 .mex-help code {font-size: 90%;}
 
-/* loader */
-.spinner {display: inline-block; opacity: 1; width: auto; cursor: progress;}
-
-/* dark mode of the manager ("darkness": sidebar and main dark; "dark" has a light main) */
-.darkness .mex-cat {border-color: rgba(255, 255, 255, .12);}
-.darkness .mex-cat-head {background: rgba(255, 255, 255, .04);}
-.darkness .mex-cat-head:hover {background: rgba(255, 255, 255, .08);}
-.darkness .mex-cat-arrow {color: #aaa;}
-.darkness .mex-tree {border-color: rgba(255, 255, 255, .12);}
-.darkness .mex-node-row:hover {background: rgba(255, 255, 255, .06);}
-.darkness .mex-node-arrow {color: #aaa;}
-.darkness .mex-name .mex-ext {border-color: rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .05);}
+.spinner {display: inline-block; width: auto; opacity: 1; cursor: progress;}

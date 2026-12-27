@@ -261,11 +261,11 @@ function mex_send_file($path, $name)
 /**
  * Message box: array(type, html) with type alert|warning|success.
  */
-function mex_message(array $m)
+function mex_message(array $m, $close = 'Close')
 {
-    $classes = array('success' => 'success', 'warning' => 'mex-warning');
-    $class = isset($classes[$m[0]]) ? $classes[$m[0]] : 'alert';
-    return '<div class="' . $class . '"><span class="closebtn" onclick="this.parentElement.style.display=\'none\';">&times;</span>' . $m[1] . '</div>';
+    $classes = array('success' => 'mex-ok', 'warning' => 'mex-warn');
+    $class = isset($classes[$m[0]]) ? $classes[$m[0]] : 'mex-error';
+    return '<div class="mex-msg ' . $class . '"><button type="button" class="mex-close" title="' . mex_h($close) . '" aria-label="' . mex_h($close) . '">&times;</button>' . $m[1] . '</div>';
 }
 
 /**
@@ -315,23 +315,19 @@ function mex_page($modx, array $lang, $body, array $messages, $moduleId = 0, $ve
     <link rel="stylesheet" type="text/css" href="media/style/' . $theme . '/style.css" />
     <link rel="stylesheet" type="text/css" href="' . $assets . 'css/style.css?v=' . $cssV . '" />
     <script src="' . $assets . 'js/jquery.min.js"></script>
-    <script src="' . $assets . 'js/tabpane.js"></script>
     <script src="' . $assets . 'js/stupidtable.min.js"></script>
     <script>var mexLang = ' . json_encode($jsLang) . ';</script>
     <script src="' . $assets . 'js/makeextras.js?v=' . $jsV . '"></script>
 </head>
-<body class="' . mex_h($bodyClass) . '">
-<h1><i class="fa fa-file-archive-o"></i> MakeExtras' . ($version !== '' ? ' <small>' . mex_h($version) . '</small>' : '') . '</h1>
-<div id="actions">
-    <div class="btn-group">
-        <a class="btn btn-secondary" href="index.php?a=106"><i class="fa fa-times-circle"></i><span>' . mex_h($lang['close']) . '</span></a>
-    </div>
-</div>
-<div class="message">';
+<body class="' . mex_h(trim('mex ' . $bodyClass)) . '">
+<h1 class="mex-title"><i class="fa fa-file-archive-o" aria-hidden="true"></i> MakeExtras' . ($version !== '' ? ' <span class="mex-ver">' . mex_h($version) . '</span>' : '') . '</h1>
+<div class="mex-main">
+<div class="message" aria-live="polite">';
     foreach ($messages as $m) {
-        $out .= mex_message($m);
+        $out .= mex_message($m, $lang['close']);
     }
     $out .= '</div>' . $body . '
+</div>
 </body>
 </html>';
     return $out;

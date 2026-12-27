@@ -77,6 +77,9 @@ $_mex['zip_missing']          = 'L\'estensione PHP ZipArchive non è disponibile
 $_mex['zip_error']            = 'Impossibile creare l\'archivio';
 
 $_mex['warn_tv_templates']    = 'La TV "{name}" è assegnata a template non inclusi nell\'archivio ({templates}): sul sito di destinazione verrà assegnata solo a template con lo stesso nome.';
+$_mex['warn_tv_widget']       = 'TV "{name}": "{widget}" non è un widget di output di Evolution, il valore della TV verrà mostrato senza formattazione.';
+$_mex['warn_tv_widget_params'] = 'TV "{name}": i parametri del widget di output contengono testo che Evolution non usa. Non è stato incluso nell\'archivio, ma è ancora nella TV di questo sito: {text}';
+$_mex['warn_tv_chunk']        = 'La TV "{name}" usa chunk non inclusi nell\'archivio: {chunks}. Aggiungili, altrimenti la TV non li troverà sul sito di destinazione.';
 $_mex['warn_multiline']       = '{type} "{name}": il campo {field} contiene degli a capo che l\'installer non può mantenere, sono stati sostituiti con spazi.';
 $_mex['warn_disabled_lost']   = '{type} "{name}" è disattivato su questo sito: l\'installer non mantiene questo stato e verrà installato attivo.';
 $_mex['warn_empty_code']      = '{type} "{name}" saltato: il codice è vuoto.';

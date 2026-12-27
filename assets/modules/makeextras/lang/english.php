@@ -77,6 +77,9 @@ $_mex['zip_missing']          = 'The PHP ZipArchive extension is not available.'
 $_mex['zip_error']            = 'Unable to create the archive';
 
 $_mex['warn_tv_templates']    = 'TV "{name}" is assigned to templates not included in the archive ({templates}): on the destination site it will be assigned only to templates with the same name.';
+$_mex['warn_tv_widget']       = 'TV "{name}": "{widget}" is not an output widget of Evolution, the value of the TV will be shown without formatting.';
+$_mex['warn_tv_widget_params'] = 'TV "{name}": the parameters of the output widget contain text that Evolution does not use. It was left out of the archive, but it is still in the TV of this site: {text}';
+$_mex['warn_tv_chunk']        = 'TV "{name}" uses chunks not included in the archive: {chunks}. Add them, or the TV will not find them on the destination site.';
 $_mex['warn_multiline']       = '{type} "{name}": the field {field} contains line breaks that the installer cannot keep, they have been replaced with spaces.';
 $_mex['warn_disabled_lost']   = '{type} "{name}" is disabled on this site: the installer does not keep this state, it will be installed enabled.';
 $_mex['warn_empty_code']      = '{type} "{name}" skipped: the code is empty.';
