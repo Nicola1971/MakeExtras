@@ -1,6 +1,6 @@
 <?php
 /**
- * MakeExtras 1.0.1 for Evolution CMS 1.4.x (PHP 7.4 - 8.4)
+ * MakeExtras 1.0.2 for Evolution CMS 1.4.x (PHP 7.4 - 8.4)
  *
  * Creates installable archives (.zip) with the .tpl files of the selected
  * elements, in the structure of the Evolution installer (install/assets/...).
@@ -25,7 +25,7 @@ require_once $mexPath . 'includes/functions.php';
 require_once $mexPath . 'classes/MakeExtrasExporter.php';
 require_once $mexPath . 'classes/MakeExtrasAssets.php';
 
-$mexVersion = '1.0.1';
+$mexVersion = '1.0.2';
 $mexModuleId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $mexLang = mex_load_lang($mexPath . 'lang/', mex_cfg($modx, 'manager_language', 'english'));
 

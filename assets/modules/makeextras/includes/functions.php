@@ -307,6 +307,10 @@ function mex_page($modx, array $lang, $body, array $messages, $moduleId = 0, $ve
         'files_error'      => $lang['files_error'],
     );
 
+    // colors and styles of the manager theme, as in the other pages
+    $evt = $modx->invokeEvent('OnManagerMainFrameHeaderHTMLBlock');
+    $head = is_array($evt) ? implode("\n", $evt) : '';
+
     $out = '<!DOCTYPE html>
 <html class="' . mex_h($bodyClass) . '">
 <head>
@@ -318,6 +322,7 @@ function mex_page($modx, array $lang, $body, array $messages, $moduleId = 0, $ve
     <script src="' . $assets . 'js/stupidtable.min.js"></script>
     <script>var mexLang = ' . json_encode($jsLang) . ';</script>
     <script src="' . $assets . 'js/makeextras.js?v=' . $jsV . '"></script>
+    ' . $head . '
 </head>
 <body class="' . mex_h(trim('mex ' . $bodyClass)) . '">
 <h1 class="mex-title"><i class="fa fa-file-archive-o" aria-hidden="true"></i> MakeExtras' . ($version !== '' ? ' <span class="mex-ver">' . mex_h($version) . '</span>' : '') . '</h1>
