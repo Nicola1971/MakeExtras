@@ -4,7 +4,7 @@
  * Create installable archives (.zip) of templates, TVs, chunks, snippets, plugins, modules and their files in assets/, for Extras and the Evolution CMS installer
  *
  * @category    module
- * @version     1.0.2
+ * @version     1.0.3
  * @author      Nicola Lambathakis
  * @license     http://www.gnu.org/copyleft/gpl.html GNU Public License (GPL)
  * @icon        fa fa-file-archive-o

@@ -33,6 +33,12 @@ function mex_load_lang($dir, $language)
     $_mex = array();
     include $dir . 'english.php';
     $language = preg_replace('/[^a-z_-]/i', '', (string)$language);
+    // Evo 3.x uses codes ("it"), Evo 1.4 names ("italian")
+    $codes = array('en' => 'english', 'it' => 'italian', 'de' => 'german', 'es' => 'spanish', 'fr' => 'francais', 'nl' => 'nederlands', 'ru' => 'russian', 'uk' => 'ukrainian');
+    $code = strtolower(substr($language, 0, 2));
+    if ((strlen($language) === 2 || preg_match('/^[a-z]{2}[_-]/i', $language)) && isset($codes[$code])) {
+        $language = $codes[$code];
+    }
     if ($language !== '' && $language !== 'english' && is_file($dir . $language . '.php')) {
         include $dir . $language . '.php';
     }
